@@ -408,7 +408,7 @@ export default function App() {
                   <span>Monthly Recurring</span>
                   <DollarSign size={18} color="#34d399" aria-hidden="true" />
                 </div>
-                <div className="kpi-value">${stats.totalMrr.toLocaleString()}</div>
+                <div className="kpi-value">₹{stats.totalMrr.toLocaleString('en-IN')}</div>
               </div>
               <div className="kpi-card">
                 <div className="kpi-top">
@@ -455,7 +455,7 @@ export default function App() {
                         </td>
                         <td>{client.service}</td>
                         <td className="text-right" style={{ fontWeight: 600 }}>
-                          ${client.mrr.toLocaleString()}/mo
+                          ₹{client.mrr.toLocaleString('en-IN')}/mo
                         </td>
                         <td>
                           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
@@ -559,7 +559,7 @@ export default function App() {
                         <td>
                           <div>{client.service}</div>
                           <div style={{ fontSize: 12, color: 'var(--success)', fontWeight: 600 }}>
-                            ${client.mrr}/mo
+                            ₹{client.mrr.toLocaleString('en-IN')}/mo
                           </div>
                         </td>
                         <td>{client.renewalDate}</td>
@@ -650,7 +650,7 @@ export default function App() {
                     }}
                   >
                     <div>
-                      <strong>Service:</strong> {selectedClient.service} (${selectedClient.mrr}/mo)
+                      <strong>Service:</strong> {selectedClient.service} (₹{selectedClient.mrr.toLocaleString('en-IN')}/mo)
                     </div>
                     <div>
                       <strong>Renewal:</strong> {selectedClient.renewalDate}
@@ -1106,7 +1106,7 @@ export default function App() {
                   />
                 </div>
                 <div className="form-group">
-                  <label htmlFor="m-mrr" className="form-label">Monthly Retainer ($)</label>
+                  <label htmlFor="m-mrr" className="form-label">Monthly Retainer (₹)</label>
                   <input
                     id="m-mrr"
                     className="input"

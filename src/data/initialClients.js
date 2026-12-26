@@ -70,14 +70,14 @@ export const AGENCY_OFFERS = [
   {
     id: 'off-1',
     title: 'AI WhatsApp & Web Concierge',
-    price: '$499/mo',
+    price: '₹4,999/mo',
     tag: 'Most Popular',
     description: '24/7 AI assistant that answers customer queries, books appointments, and captures leads automatically.',
   },
   {
     id: 'off-2',
     title: 'Q1 SEO & Content Accelerator',
-    price: '$750/mo',
+    price: '₹7,500/mo',
     tag: 'Growth',
     description: 'Technical SEO audit, 8 high-intent blog posts/month, and local Google Business optimization.',
   },
@@ -91,7 +91,7 @@ export const AGENCY_OFFERS = [
   {
     id: 'off-4',
     title: 'High-Converting Reels & Ads Pack',
-    price: '$950/mo',
+    price: '₹9,500/mo',
     tag: 'Creative',
     description: '12 short-form vertical videos + Meta/Instagram ad management focused on direct ROI.',
   },

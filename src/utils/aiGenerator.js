@@ -9,7 +9,7 @@ export async function generateAIMessage({
 }) {
   const prompt = `You are an expert agency account manager at ${agencyName}.
 Write a ${tone.toLowerCase()} ${channel} message to ${client.name} (${client.company}).
-Current Service: ${client.service} ($${client.mrr}/mo)
+Current Service: ${client.service} (₹${client.mrr}/mo)
 Renewal Date: ${client.renewalDate}
 Message Type: ${messageType}
 Client Notes: ${client.notes || 'None'}
@@ -76,7 +76,7 @@ function buildSmartTemplate({ client, messageType, tone, channel, customOffer, a
 
   if (messageType === 'renewal') {
     subject = `Subject: ${client.company} × ${agencyName} — Upcoming Renewal (${client.renewalDate})\n\n`;
-    body = `Your ${client.service} retainer ($${client.mrr}/mo) with ${agencyName} is coming up for renewal on ${client.renewalDate}. We've loved driving growth for ${client.company} and want to ensure zero interruption to your campaigns.${offerLine || '\n\nIf you renew before the due date, we can lock in your current rate and include a complimentary Q1 strategy & performance audit.'}\n\nShall I send over the renewal invoice so we're all set?`;
+    body = `Your ${client.service} retainer (₹${client.mrr}/mo) with ${agencyName} is coming up for renewal on ${client.renewalDate}. We've loved driving growth for ${client.company} and want to ensure zero interruption to your campaigns.${offerLine || '\n\nIf you renew before the due date, we can lock in your current rate and include a complimentary Q1 strategy & performance audit.'}\n\nShall I send over the renewal invoice so we're all set?`;
   } else if (messageType === 'offer') {
     subject = `Subject: Exclusive New Growth Offer for ${client.company}\n\n`;
     body = `Based on our recent work on ${client.service} for ${client.company}, we spotted a high-ROI opportunity to scale your results even faster.${offerLine || '\n\nWe are rolling out our new AI-powered growth add-on for select clients, and I’d love to give ' + client.company + ' priority access.'}\n\nWould you be open to a quick 10-minute call this week to walk through it?`;
