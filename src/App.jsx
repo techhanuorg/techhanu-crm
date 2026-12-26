@@ -24,6 +24,9 @@ import {
   Globe,
   RefreshCw,
   Download,
+  Bot,
+  Play,
+  MapPin,
 } from 'lucide-react';
 import { INITIAL_CLIENTS, AGENCY_OFFERS } from './data/initialClients';
 import { generateAIMessage } from './utils/aiGenerator';
@@ -55,6 +58,7 @@ export default function App() {
           supabaseKey: '',
           googleSheetWebhook: '',
           websiteWebhook: '',
+          agentBackendUrl: 'http://localhost:3000',
         };
   });
 
@@ -62,6 +66,8 @@ export default function App() {
   const [statusFilter, setStatusFilter] = useState('All');
   const [toast, setToast] = useState('');
   const [isSyncing, setIsSyncing] = useState(false);
+  const [agentStatus, setAgentStatus] = useState('Not Checked');
+  const [mapQuery, setMapQuery] = useState({ city: 'Bahraich', category: 'cafe' });
 
   // Client Modal
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -330,6 +336,30 @@ export default function App() {
     showToast('Exported clients to CSV!');
   };
 
+  const callAgentBackend = async (endpoint, method = 'GET', body = null) => {
+    const baseUrl = (settings.agentBackendUrl || 'http://localhost:3000').replace(/\/$/, '');
+    setIsSyncing(true);
+    try {
+      const res = await fetch(`${baseUrl}${endpoint}`, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setAgentStatus('Connected');
+        showToast(data.message || `Success: ${endpoint}`);
+      } else {
+        setAgentStatus('Error');
+        showToast(data.error || `Backend returned ${res.status}`);
+      }
+    } catch {
+      setAgentStatus('Offline');
+      showToast('Cannot reach 7-Agent Backend. Check URL or start server.');
+    }
+    setIsSyncing(false);
+  };
+
   const getBadgeClass = (status) => {
     if (status === 'Active') return 'badge badge-active';
     if (status === 'Renewal Due') return 'badge badge-due';
@@ -354,6 +384,7 @@ export default function App() {
             { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
             { id: 'clients', label: 'Clients', icon: Users },
             { id: 'ai-studio', label: 'AI Outreach Studio', icon: Sparkles },
+            { id: 'agents', label: '7-Agent AI Sales', icon: Bot },
             { id: 'offers', label: 'Offers & Packages', icon: Gift },
             { id: 'logs', label: 'Activity Log', icon: History },
             { id: 'settings', label: 'Settings & Integrations', icon: Settings },
@@ -783,6 +814,103 @@ export default function App() {
                     <Mail size={15} aria-hidden="true" /> Send Email
                   </button>
                 </div>
+              </div>
+            </div>
+          </>
+        )}
+
+        {activeTab === 'agents' && (
+          <>
+            <div className="page-header">
+              <div>
+                <h1 className="page-title">7-Agent AI Sales Automation</h1>
+                <p className="page-subtitle">
+                  Control your 24/7 Groq + WhatsApp (+91 8470901434) lead generation pipeline from one place.
+                </p>
+              </div>
+              <span className="badge badge-accent">Status: {agentStatus}</span>
+            </div>
+
+            <div className="grid-2">
+              <div className="card">
+                <h2 className="card-title" style={{ marginBottom: 16 }}>
+                  1. Connect 7-Agent Backend
+                </h2>
+                <div className="form-group">
+                  <label htmlFor="agent-url" className="form-label">
+                    Backend URL (Local or Render Web Service)
+                  </label>
+                  <input
+                    id="agent-url"
+                    className="input"
+                    placeholder="https://techhanu-sales-automation.onrender.com"
+                    value={settings.agentBackendUrl || ''}
+                    onChange={(e) => setSettings({ ...settings, agentBackendUrl: e.target.value })}
+                  />
+                </div>
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                  <button
+                    className="btn btn-secondary"
+                    onClick={() => callAgentBackend('/health')}
+                    disabled={isSyncing}
+                  >
+                    <RefreshCw size={15} aria-hidden="true" /> Check Health
+                  </button>
+                  <button
+                    className="btn btn-primary"
+                    onClick={() => callAgentBackend('/api/pipeline/run', 'POST')}
+                    disabled={isSyncing}
+                  >
+                    <Play size={15} aria-hidden="true" /> Run CSV Pipeline
+                  </button>
+                  <button
+                    className="btn btn-secondary"
+                    onClick={() => callAgentBackend('/api/summary')}
+                    disabled={isSyncing}
+                  >
+                    <Send size={15} aria-hidden="true" /> Send WhatsApp Summary
+                  </button>
+                </div>
+              </div>
+
+              <div className="card">
+                <h2 className="card-title" style={{ marginBottom: 16 }}>
+                  2. Local Maps Lead Finder (₹0 Free)
+                </h2>
+                <div className="grid-2" style={{ gap: 12 }}>
+                  <div className="form-group">
+                    <label htmlFor="map-city" className="form-label">City / Area</label>
+                    <input
+                      id="map-city"
+                      className="input"
+                      value={mapQuery.city}
+                      onChange={(e) => setMapQuery({ ...mapQuery, city: e.target.value })}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="map-cat" className="form-label">Business Category</label>
+                    <select
+                      id="map-cat"
+                      className="select"
+                      value={mapQuery.category}
+                      onChange={(e) => setMapQuery({ ...mapQuery, category: e.target.value })}
+                    >
+                      <option value="cafe">Cafes & Restaurants</option>
+                      <option value="hospital">Hospitals & Clinics</option>
+                      <option value="hotel">Hotels</option>
+                      <option value="school">Schools & Coaching</option>
+                      <option value="real_estate">Real Estate</option>
+                    </select>
+                  </div>
+                </div>
+                <button
+                  className="btn btn-primary"
+                  style={{ width: '100%' }}
+                  onClick={() => callAgentBackend('/api/pipeline/maps', 'POST', mapQuery)}
+                  disabled={isSyncing}
+                >
+                  <MapPin size={16} aria-hidden="true" /> Search Maps & Run 7 Agents
+                </button>
               </div>
             </div>
           </>
